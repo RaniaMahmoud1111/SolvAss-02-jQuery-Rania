@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Blog Page</title>
+
+    <script src="./jquery-3.7.1.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        #search {
+            padding: 8px;
+            width: 300px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            background: #f3f3f3;
+            transform: scale(1.02);
+        }
+
+        #loadMore {
+            padding: 10px 15px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <input type="text" id="search" placeholder="Search by title...">
+    <br><br>
+
+    <div id="posts"></div>
+
+    <button id="loadMore">Load More</button>
+
+    <script>
+        var allPosts = [];
+        var visible = 10;
+
+        // Get Posts
+        $.get("https://jsonplaceholder.typicode.com/posts", function (data) {
+            allPosts = data;
+            showPosts();
+        });
+
+        // Show Posts
+        function showPosts() {
+
+            $("#posts").empty();
+
+            var limit = Math.min(visible, allPosts.length);
+
+            for (var i = 0; i < limit; i++) {
+                $("#posts").append(`
+            <div class="card">
+                <h3>${allPosts[i].title}</h3>
+                <p>${allPosts[i].body}</p>
+            </div>
+        `);
+            }
+        }
+
+        // Load More
+        $("#loadMore").click(function () {
+            visible += 10;
+
+            if (visible >= allPosts.length) {
+                $(this).hide();
+            }
+
+            showPosts();
+        });
+
+        // Search by Title
+        $("#search").on("keyup", function () {
+
+            var value = $(this).val().toLowerCase();
+
+            $(".card").each(function () {
+                var title = $(this).find("h3").text().toLowerCase();
+                $(this).toggle(title.indexOf(value) > -1);
+            });
+
+        });
+    </script>
+
+</body>
+
+</html>
